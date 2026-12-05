@@ -18,3 +18,20 @@ There is also an option to allow to enable or disable course ratings for individ
 
 This plugin can be found in Moodle plugins directory:
 https://moodle.org/plugins/tool_courserating
+## Rendering the course widget at a custom location
+
+Course formats and themes can render the native widget at their own location:
+
+```php
+$renderer = $PAGE->get_renderer('tool_courserating');
+echo $renderer->course_rating_inline($course->id);
+```
+
+This returns the existing permission-checked widget without its client-side placement script.
+A non-empty result claims the widget for the current page and course, so the automatic footer
+callback does not output a second copy. A second inline call returns an empty string. Disabled
+or inaccessible ratings return an empty string without claiming output. Rating forms, reviews
+and their JavaScript listeners continue to use the plugin's existing implementation.
+
+Pages that do not call this method retain the existing automatic placement and parent-selector
+setting. The API does not change settings or stored ratings.

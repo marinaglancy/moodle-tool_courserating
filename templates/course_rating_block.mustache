@@ -22,7 +22,7 @@
     }
 
 }}
-<div class="tool_courserating-widget pt-2 pt-0 {{extraclasses}}" data-parentelement="{{parentelement}}">
+<div id="{{uniqid}}-widget" class="tool_courserating-widget pt-2 pt-0 {{extraclasses}}" data-parentelement="{{parentelement}}">
     <div data-for="tool_courserating-cfield-wrapper" data-courseid="{{courseid}}" class="rating-summary">
         {{>tool_courserating/summary_for_cfield}}
     </div>
@@ -42,7 +42,7 @@
 {{#parentelement}}
     {{#js}}
         /* Move the widget to the header area */
-        const widget = document.querySelector(".tool_courserating-widget");
+        const widget = document.getElementById("{{uniqid}}-widget");
         const parents = widget.dataset.parentelement.split(',');
         for (let i in parents) {
             let header = null;
