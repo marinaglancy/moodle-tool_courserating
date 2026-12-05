@@ -100,6 +100,10 @@ class renderer extends plugin_renderer_base {
         $data->hasrating = $canrate && rating::get_record(['userid' => $USER->id, 'courseid' => $courseid]);
 
         if ($inline) {
+            if (empty($data->cntall) && empty($data->displayempty) && !$canrate) {
+                // No stars or rating action would be rendered. Keep an empty location unclaimed.
+                return '';
+            }
             // The caller already owns the output location. The existing template omits its move script.
             $data->parentelement = '';
         } else if ($parentcss = helper::get_setting(constants::SETTING_PARENTCSS)) {

@@ -100,6 +100,17 @@ final class placement_test extends \advanced_testcase {
         $this->assertFalse(placement::is_claimed($course->id));
     }
 
+    /** A template containing neither stars nor a rating action must not claim an empty inline location. */
+    public function test_empty_widget_does_not_claim(): void {
+        $course = $this->getDataGenerator()->create_course();
+        set_config(constants::SETTING_DISPLAYEMPTY, 0, 'tool_courserating');
+        $this->setGuestUser();
+        $renderer = $this->prepare_page($course);
+        $this->assertSame('', $renderer->course_rating_inline($course->id));
+        $this->assertFalse(placement::is_claimed($course->id));
+        $this->assertStringContainsString('tool_courserating-widget', $renderer->course_rating_block($course->id));
+    }
+
     /** Inline placement must not bypass the existing visibility permission. */
     public function test_inaccessible_course_does_not_claim(): void {
         $course = $this->getDataGenerator()->create_course(['visible' => 0]);
