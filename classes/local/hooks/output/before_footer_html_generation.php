@@ -46,7 +46,9 @@ class before_footer_html_generation {
                 ($courseid = \tool_courserating\helper::is_course_page()) ||
                 ($courseid = \tool_courserating\helper::is_single_activity_course_page())
             ) {
-                $res .= $output->course_rating_block($courseid);
+                if (!\tool_courserating\output\placement::is_claimed($courseid)) {
+                    $res .= $output->course_rating_block($courseid);
+                }
             }
         }
         $hook->add_html($res);

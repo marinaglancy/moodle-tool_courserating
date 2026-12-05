@@ -78,6 +78,17 @@ class renderer extends plugin_renderer_base {
      * @return string
      */
     public function course_rating_block(int $courseid): string {
+        return $this->course_rating_widget($courseid, false);
+    }
+
+    /**
+     * Share native widget data and templates between automatic and inline placement.
+     *
+     * @param int $courseid The course to display.
+     * @param bool $inline Whether the caller owns the location.
+     * @return string Native widget HTML.
+     */
+    protected function course_rating_widget(int $courseid, bool $inline): string {
         global $CFG, $USER;
         if (!permission::can_view_ratings($courseid)) {
             return '';
@@ -88,12 +99,35 @@ class renderer extends plugin_renderer_base {
         $data->canrate = $canrate;
         $data->hasrating = $canrate && rating::get_record(['userid' => $USER->id, 'courseid' => $courseid]);
 
-        if ($parentcss = helper::get_setting(constants::SETTING_PARENTCSS)) {
+        if ($inline) {
+            // The caller already owns the output location. The existing template omits its move script.
+            $data->parentelement = '';
+        } else if ($parentcss = helper::get_setting(constants::SETTING_PARENTCSS)) {
             $data->parentelement = $parentcss;
         } else {
             $data->parentelement = '#page-header';
             $data->extraclasses = 'pb-2';
         }
         return $this->render_from_template('tool_courserating/course_rating_block', $data);
+    }
+
+    /**
+     * Output the native widget once at the caller's location, replacing its automatic page output.
+     *
+     * Rating permissions, data, templates and the existing delegated modal listeners remain native.
+     * An empty or disabled widget does not claim output. No configuration or data is changed.
+     *
+     * @param int $courseid The current course.
+     * @return string Native widget without a client-side placement script.
+     */
+    public function course_rating_inline(int $courseid): string {
+        if (placement::is_claimed($courseid) || !helper::course_ratings_enabled_anywhere()) {
+            return '';
+        }
+        $html = $this->course_rating_widget($courseid, true);
+        if ($html !== '') {
+            placement::claim($courseid);
+        }
+        return $html;
     }
 }
