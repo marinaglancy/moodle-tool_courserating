@@ -52,8 +52,13 @@ final class placement_test extends \advanced_testcase {
     public function test_inline_output_replaces_automatic_output_once(): void {
         global $PAGE, $DB;
         $course = $this->getDataGenerator()->create_course();
+        $student = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($student->id, $course->id, 'student');
+        $this->getDataGenerator()->get_plugin_generator('tool_courserating')
+            ->create_rating($student->id, $course->id, 4, '<p>Existing course review.</p>');
         $renderer = $this->prepare_page($course);
         $before = $DB->get_records('tool_courserating_rating');
+        $this->assertNotEmpty($before);
         $html = $renderer->course_rating_inline($course->id);
         $this->assertStringContainsString('tool_courserating-widget', $html);
         $this->assertStringContainsString('data-parentelement=""', $html);
@@ -63,6 +68,26 @@ final class placement_test extends \advanced_testcase {
         \tool_courserating\local\hooks\output\before_footer_html_generation::callback($hook);
         $this->assertSame('', $hook->get_output());
         $this->assertEquals($before, $DB->get_records('tool_courserating_rating'));
+    }
+
+    /** Automatic placement must target its own widget when another course is rendered inline first. */
+    public function test_automatic_move_targets_its_own_widget(): void {
+        global $PAGE;
+        $course = $this->getDataGenerator()->create_course();
+        $other = $this->getDataGenerator()->create_course();
+        $renderer = $this->prepare_page($course);
+        $inline = $renderer->course_rating_inline($other->id);
+        $hook = new before_footer_html_generation($PAGE->get_renderer('core'));
+        \tool_courserating\local\hooks\output\before_footer_html_generation::callback($hook);
+        $automatic = $hook->get_output();
+        $this->assertSame(1, preg_match('/id="([^"]+-widget)"/', $inline, $inlineid));
+        $this->assertSame(1, preg_match('/id="([^"]+-widget)"/', $automatic, $automaticid));
+        $this->assertNotSame($inlineid[1], $automaticid[1]);
+        $this->assertStringContainsString('data-courseid="' . $course->id . '"', $automatic);
+        $js = $PAGE->requires->get_end_code();
+        $this->assertStringContainsString('document.getElementById("' . $automaticid[1] . '")', $js);
+        $this->assertStringNotContainsString('document.getElementById("' . $inlineid[1] . '")', $js);
+        $this->assertStringNotContainsString('document.querySelector(".tool_courserating-widget")', $js);
     }
 
     /** Disabled ratings neither render nor claim output. */
