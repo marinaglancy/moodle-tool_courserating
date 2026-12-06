@@ -96,7 +96,11 @@ if ($hassiteconfig) {
     $el = new admin_setting_configtext(
         'tool_courserating/' . \tool_courserating\constants::SETTING_PARENTCSS,
         new lang_string('parentcss', 'tool_courserating'),
-        new lang_string('parentcssconfig', 'tool_courserating'),
+        new lang_string(
+            'parentcssconfig',
+            'tool_courserating',
+            \tool_courserating\constants::SETTING_PARENTCSS_DEFAULT
+        ),
         ''
     );
     $temp->add($el);

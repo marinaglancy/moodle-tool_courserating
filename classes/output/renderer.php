@@ -88,10 +88,9 @@ class renderer extends plugin_renderer_base {
         $data->canrate = $canrate;
         $data->hasrating = $canrate && rating::get_record(['userid' => $USER->id, 'courseid' => $courseid]);
 
-        if ($parentcss = helper::get_setting(constants::SETTING_PARENTCSS)) {
-            $data->parentelement = $parentcss;
-        } else {
-            $data->parentelement = '#page-header';
+        $parentcss = helper::get_setting(constants::SETTING_PARENTCSS);
+        $data->parentelement = ($parentcss ? $parentcss . ',' : '') . constants::SETTING_PARENTCSS_DEFAULT;
+        if (!$parentcss) {
             $data->extraclasses = 'pb-2';
         }
         return $this->render_from_template('tool_courserating/course_rating_block', $data);

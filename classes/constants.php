@@ -75,6 +75,8 @@ class constants {
     const SETTING_STARCOLOR_DEFAULT = '#e59819';
     /** @var string */
     const SETTING_RATINGCOLOR_DEFAULT = '#b4690e';
+    /** @var string */
+    const SETTING_PARENTCSS_DEFAULT = '[data-region=tool_courserating-slot],#page-header';
 
     /** @var string */
     const COLOR_GRAY = '#a0a0a0';

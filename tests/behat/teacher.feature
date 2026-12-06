@@ -156,3 +156,19 @@ Feature: Viewing and managing course ratings as a teacher and manager
     And I click on "2.7" "text" in the "#page-header .tool_courserating-ratings" "css_element"
     And I should see "abcdef" in the "Student 1" "tool_courserating > Review"
     And I should see "Students can see only the average rating but not the text reviews."
+
+  Scenario: Course rating is displayed in the placeholder added by a theme or course format
+    Given the following config values are set as admin:
+      | additionalhtmltopofbody | <div data-region="tool_courserating-slot"></div> |
+    When I log in as "teacher1"
+    And I am on "Course 1" course homepage
+    Then "2.7" "text" should exist in the "[data-region=tool_courserating-slot]" "css_element"
+    And the following config values are set as admin:
+      | parentcss | #nonexisting | tool_courserating |
+    And I reload the page
+    And "2.7" "text" should exist in the "[data-region=tool_courserating-slot]" "css_element"
+    And the following config values are set as admin:
+      | parentcss | #page-header | tool_courserating |
+    And I reload the page
+    And "2.7" "text" should exist in the "#page-header" "css_element"
+    And "2.7" "text" should not exist in the "[data-region=tool_courserating-slot]" "css_element"
