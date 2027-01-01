@@ -200,6 +200,112 @@ final class api_test extends \advanced_testcase {
         $this->assert_summary($expected, $course->id);
     }
 
+    public function test_change_one_star_rating(): void {
+        $user = $this->getDataGenerator()->create_user();
+        $course = $this->getDataGenerator()->create_course();
+        $this->setUser($user);
+
+        api::set_rating($course->id, (object)['rating' => 1]);
+        $expected = ['cntall' => 1, 'avgrating' => 1, 'sumrating' => 1, 'cnt01' => 1, 'cnt05' => 0];
+        $this->assert_summary($expected, $course->id);
+
+        api::set_rating($course->id, (object)['rating' => 5]);
+        $expected = ['cntall' => 1, 'avgrating' => 5, 'sumrating' => 5, 'cnt01' => 0, 'cnt05' => 1];
+        $this->assert_summary($expected, $course->id);
+    }
+
+    public function test_update_summary_with_integer_old_rating(): void {
+        $user = $this->getDataGenerator()->create_user();
+        $course = $this->getDataGenerator()->create_course();
+        $this->setUser($user);
+        $rating = api::set_rating($course->id, (object)['rating' => 1]);
+
+        // Some database drivers may return the old rating as an integer and not as a string.
+        $oldrecord = (object)['rating' => 1, 'hasreview' => 0];
+
+        // Nothing changed.
+        $this->assertNull(summary::update_rating($course->id, $rating, $oldrecord));
+
+        // Rating changed from 1 to 4.
+        $rating->set('rating', 4);
+        $summary = summary::update_rating($course->id, $rating, $oldrecord);
+        $this->assertNotNull($summary);
+        $this->assertEquals(4, $summary->get('avgrating'));
+        $this->assertEquals(4, $summary->get('sumrating'));
+        $this->assertEquals(0, $summary->get('cnt01'));
+        $this->assertEquals(1, $summary->get('cnt04'));
+    }
+
+    public function test_review_files_limit(): void {
+        global $CFG;
+        set_config(constants::SETTING_USEHTML, 1, 'tool_courserating');
+        $user = $this->getDataGenerator()->create_user();
+        $course = $this->getDataGenerator()->create_course();
+        $this->setUser($user);
+
+        // Upload two files more than allowed.
+        $fs = get_file_storage();
+        $draftitemid = file_get_unused_draft_itemid();
+        $usercontextid = \context_user::instance($user->id)->id;
+        $baseurl = "{$CFG->wwwroot}/draftfile.php/{$usercontextid}/user/draft/{$draftitemid}";
+        $links = [];
+        for ($i = 1; $i <= constants::MAX_REVIEW_FILES + 2; $i++) {
+            $fs->create_file_from_string([
+                'contextid' => $usercontextid,
+                'component' => 'user',
+                'filearea' => 'draft',
+                'itemid' => $draftitemid,
+                'filepath' => '/',
+                'filename' => "image{$i}.png",
+            ], "content{$i}");
+            $links[$i] = \html_writer::img($baseurl . "/image{$i}.png", '');
+        }
+        $this->assertEquals(constants::MAX_REVIEW_FILES + 2, helper::count_review_draft_files(join('', $links)));
+
+        // Form does not validate if there are too many files in the text.
+        $form = new \tool_courserating\form\addrating(null, null, 'post', '', [], true, ['courseid' => $course->id]);
+        $data = ['rating' => 3, 'review_editor' => ['text' => join('', $links)]];
+        $this->assertEquals(['review_editor'], array_keys($form->validation($data, [])));
+
+        // Remove the first two from the text, now the number of files is within the limit and all of them are saved.
+        unset($links[1], $links[2]);
+        $text = join('', $links);
+        $this->assertEquals(constants::MAX_REVIEW_FILES, helper::count_review_draft_files($text . $text));
+        $this->assertEmpty($form->validation(['rating' => 3, 'review_editor' => ['text' => $text]], []));
+        $rating = api::set_rating($course->id, (object)[
+            'rating' => 3,
+            'review_editor' => ['text' => $text, 'format' => FORMAT_HTML, 'itemid' => $draftitemid],
+        ]);
+        $files = $fs->get_area_files(
+            \context_course::instance($course->id)->id,
+            'tool_courserating',
+            'review',
+            $rating->get('id'),
+            'filename',
+            false
+        );
+        $filenames = array_values(array_map(fn($file) => $file->get_filename(), $files));
+        $this->assertEquals(['image3.png', 'image4.png', 'image5.png', 'image6.png', 'image7.png'], $filenames);
+    }
+
+    public function test_rating_deleted_event_without_course(): void {
+        $user = $this->getDataGenerator()->create_user();
+        $course = $this->getDataGenerator()->create_course();
+        $record = $this->get_generator()->create_rating($user->id, $course->id, 3)->to_record();
+        $record->courseid = -1;
+        $event = rating_deleted::create_from_rating($record, 0, '');
+        // In the developer mode core warns that courseid is set but the context is not inside a course.
+        $this->assertDebuggingCalled();
+        $this->assertEquals(\context_system::instance()->id, $event->contextid);
+    }
+
+    public function test_reindex_task_does_not_hide_errors(): void {
+        $task = new \tool_courserating\task\reindex();
+        $task->set_custom_data(['courseid' => 'invalid']);
+        $this->expectException(\TypeError::class);
+        $task->execute();
+    }
+
     public function test_delete_rating(): void {
         $user = $this->getDataGenerator()->create_user();
         $user2 = $this->getDataGenerator()->create_user();

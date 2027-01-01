@@ -68,7 +68,7 @@ class rating_deleted extends \core\event\base {
         $event = static::create([
             'objectid' => $recordold->id,
             'courseid' => $recordold->courseid,
-            'context' => \context_course::instance($recordold->courseid, IGNORE_MISSING) ?? \context_system::instance(),
+            'context' => \context_course::instance($recordold->courseid, IGNORE_MISSING) ?: \context_system::instance(),
             'relateduserid' => $recordold->userid,
             'other' => ['oldrating' => $recordold->rating, 'flagcount' => $flagcount, 'reason' => $reason],
         ]);

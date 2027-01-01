@@ -1,6 +1,16 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+### Changed
+- Maximum of 5 files can be embedded in one review (when the rich text editor is enabled for reviews)
+
+### Fixed
+- Fixed incorrect comparison when updating course rating summary after a user changes their rating
+- Errors during the re-indexing of course ratings are no longer hidden, the failed task is logged and retried
+- Fixed fallback to the system context in the "Course rating deleted" event when the course no longer exists
+- Use cleaned parameter value in the rating flag fragment callback
+
 ## [4.5.3] - 2027010100
 ### Added
 - Themes and course formats can choose where the course rating is displayed on the course page by adding

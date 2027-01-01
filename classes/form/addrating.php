@@ -118,6 +118,10 @@ EOF
         if ($rating < constants::MIN_ALLOWED_RATING || $rating > constants::MAX_ALLOWED_RATING) {
             $errors['ratinggroup'] = get_string('invalidrating', 'tool_courserating');
         }
+        // The editor does not enforce the limit and the extra files would be silently lost when the review is saved.
+        if (helper::count_review_draft_files($data['review_editor']['text'] ?? '') > constants::MAX_REVIEW_FILES) {
+            $errors['review_editor'] = get_string('err_maxfiles', 'form', constants::MAX_REVIEW_FILES);
+        }
         return $errors;
     }
 

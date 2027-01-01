@@ -30,6 +30,8 @@ class constants {
     const MAX_ALLOWED_RATING = 5;
     /** @var int */
     const MIN_ALLOWED_RATING = 1;
+    /** @var int Maximum number of files that can be embedded in one review */
+    const MAX_REVIEW_FILES = 5;
 
     /** @var string */
     const CFIELD_RATING = 'tool_courserating';

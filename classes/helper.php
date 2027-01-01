@@ -97,10 +97,23 @@ class helper {
         return [
             'subdirs' => 0,
             'maxbytes' => $CFG->maxbytes,
-            'maxfiles' => EDITOR_UNLIMITED_FILES,
+            'maxfiles' => constants::MAX_REVIEW_FILES,
+            // Files that were removed from the text should not count towards the limit.
+            'removeorphaneddrafts' => true,
             'changeformat' => 0,
             'context' => $context,
         ];
+    }
+
+    /**
+     * Number of different draft files used in the text of the review submitted from the editor
+     *
+     * @param string $text
+     * @return int
+     */
+    public static function count_review_draft_files(string $text): int {
+        preg_match_all('~/draftfile\.php/\d+/user/draft/\d+/[^?"\'<>\s\\\\]+~', $text, $matches);
+        return count(array_unique($matches[0]));
     }
 
     /**

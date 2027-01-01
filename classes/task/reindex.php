@@ -42,11 +42,7 @@ class reindex extends \core\task\adhoc_task {
      */
     public function execute() {
         $courseid = $this->get_custom_data()->courseid ?? 0;
-        try {
-            api::reindex($courseid);
-        } catch (\Throwable $t) {
-            debugging($t->getMessage() . "\n\n" . $t->getTraceAsString());
-        }
+        api::reindex($courseid);
     }
 
     /**

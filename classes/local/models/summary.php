@@ -132,21 +132,22 @@ class summary extends \core\persistent {
      * @return static|null
      */
     public static function update_rating(int $courseid, rating $rating, \stdClass $oldrecord): ?self {
-        $ratingold = $oldrecord->rating;
+        $ratingold = (int)$oldrecord->rating;
+        $ratingnew = (int)$rating->get('rating');
         $summary = self::get_for_course($courseid);
         if (!$summary->get('cntall') || !$summary->get(self::cntkey($ratingold))) {
             // Sanity check, did not pass, recalculate all.
             return $summary->recalculate();
         }
-        if ($rating == $ratingold && $rating->get('hasreview') == $oldrecord->hasreview) {
+        if ($ratingnew == $ratingold && $rating->get('hasreview') == $oldrecord->hasreview) {
             // Rating did not change.
             return null;
         }
         $summary->set('cntreviews', $summary->get('cntreviews') + $rating->get('hasreview') - $oldrecord->hasreview);
-        if ($rating != $ratingold) {
-            $summary->set('sumrating', $summary->get('sumrating') + $rating->get('rating') - $ratingold);
+        if ($ratingnew != $ratingold) {
+            $summary->set('sumrating', $summary->get('sumrating') + $ratingnew - $ratingold);
             $summary->set(self::cntkey($ratingold), $summary->get(self::cntkey($ratingold)) - 1);
-            $summary->set(self::cntkey($rating->get('rating')), (int)$summary->get(self::cntkey($rating->get('rating'))) + 1);
+            $summary->set(self::cntkey($ratingnew), $summary->get(self::cntkey($ratingnew)) + 1);
             $summary->set('avgrating', 1.0 * $summary->get('sumrating') / $summary->get('cntall'));
         }
         $summary->save();
