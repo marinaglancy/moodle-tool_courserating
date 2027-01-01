@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [4.5.3] - 2027010100
+### Added
+- Themes and course formats can choose where the course rating is displayed on the course page by adding
+  an empty placeholder `<div data-region="tool_courserating-slot"></div>`, see README #25
+
 ## [4.5.2] - 2026100100
 ### Added
 - Support for Moodle 5.3
