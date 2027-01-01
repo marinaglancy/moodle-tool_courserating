@@ -55,7 +55,7 @@ class course_rating_popup extends external_api {
      */
     public static function execute($courseid) {
         global $PAGE, $OUTPUT, $CFG;
-        require_once($CFG->dirroot . '/admin/tool/courserating/lib.php');
+        require_once(__DIR__ . '/../../lib.php');
 
         // Basically copied from the core_get_fragment WS except for login check.
         // No validate_context call here because this WS is available to non-authenticated users.
