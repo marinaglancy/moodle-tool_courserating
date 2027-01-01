@@ -1,7 +1,7 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [4.5.4] - 2027010200
 ### Changed
 - Maximum of 5 files can be embedded in one review (when the rich text editor is enabled for reviews)
 
